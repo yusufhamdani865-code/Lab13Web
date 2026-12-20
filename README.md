@@ -1,6 +1,6 @@
 # Praktikum 12 — Integrasi API dan Web Dinamis
 
-**Laporan Tugas Praktikum Pemrograman Web**\
+**Laporan Tugas Praktikum Pemrograman Web**  
 **Integrasi API, JSON, HTTP Method, dan Fetch/AJAX**
 
 ## Informasi Praktikum
@@ -77,12 +77,12 @@ lab11_php_auth/
 ├── Screenshot/
 ├── Screenshot_P11/
 ├── Screenshot_P12/
-│   ├── SS1 — Struktur folder project.png
-│   ├── SS2 — Struktur tabel artikel.png
-│   ├── SS3 — Pengujian API GET.png
-│   ├── SS4 — Halaman artikel.png
-│   ├── SS5 — Artikel berhasil ditambahkan.png
-│   └── SS6 — Data artikel di database.png
+│   ├── SS1.png
+│   ├── SS2.png
+│   ├── SS3.png
+│   ├── SS4.png
+│   ├── SS5.png
+│   └── SS6.png
 ├── template/
 │   ├── footer.php
 │   ├── header.php
@@ -222,9 +222,13 @@ Screenshot hasil pengerjaan Praktikum 12 disimpan secara terpisah di folder `Scr
 
 Menampilkan susunan folder dan file project `lab11_php_auth` setelah penambahan direktori `api/`, `assets/js/`, `modules/artikel/`, dan `Screenshot_P12/`.
 
+[Screenshot_P12/SS1.png]
+
 **SS2 — Struktur Tabel Artikel**
 
 Menampilkan struktur tabel `artikel` pada database MySQL yang digunakan oleh endpoint REST API.
+
+[Screenshot_P12/SS2.png]
 
 ### 2. Pengujian API dan Halaman Artikel
 
@@ -232,9 +236,13 @@ Menampilkan struktur tabel `artikel` pada database MySQL yang digunakan oleh end
 
 Menampilkan hasil pengujian endpoint `GET` API artikel yang mengembalikan respons dalam format JSON.
 
+[Screenshot_P12/SS3.png]
+
 **SS4 — Halaman Artikel**
 
 Menampilkan halaman artikel di browser yang mengambil dan merender data secara dinamis dari API.
+
+[Screenshot_P12/SS4.png]
 
 ### 3. Pengujian Tambah Data dan Database
 
@@ -242,9 +250,13 @@ Menampilkan halaman artikel di browser yang mengambil dan merender data secara d
 
 Menampilkan hasil pengujian penambahan artikel baru melalui integrasi API pada aplikasi.
 
+[Screenshot_P12/SS5.png]
+
 **SS6 — Data Artikel di Database**
 
 Menampilkan data artikel baru yang berhasil tersimpan di tabel `artikel` pada database MySQL.
+
+[Screenshot_P12/SS6.png]
 
 ## Kesimpulan
 
@@ -257,7 +269,7 @@ Selain fungsionalitas CRUD melalui API, praktikum ini juga menekankan pentingnya
 Repository GitHub praktikum: **[Lab12Web](https://github.com/yusufhamdani865-code/Lab12Web)**
 
 ```bash
-git clone https://github.com/yusufhamdani865-code/Lab12Web.git
+git clone [https://github.com/yusufhamdani865-code/Lab12Web.git](https://github.com/yusufhamdani865-code/Lab12Web.git)
 ```
 
 Repository ini digunakan untuk menyimpan source code (folder pengembangan lokal `lab11_php_auth`), folder screenshot `Screenshot_P12/`, dan dokumentasi hasil pengerjaan Praktikum 12 — Integrasi API dan Web Dinamis.
