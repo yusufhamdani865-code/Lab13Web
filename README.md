@@ -222,13 +222,13 @@ Screenshot hasil pengerjaan Praktikum 12 disimpan secara terpisah di folder `Scr
 
 Menampilkan susunan folder dan file project `lab11_php_auth` setelah penambahan direktori `api/`, `assets/js/`, `modules/artikel/`, dan `Screenshot_P12/`.
 
-[Screenshot_P12/SS1.png]
+![SS1](Screenshot_P12/SS1.png)
 
 **SS2 — Struktur Tabel Artikel**
 
 Menampilkan struktur tabel `artikel` pada database MySQL yang digunakan oleh endpoint REST API.
 
-[Screenshot_P12/SS2.png]
+![SS2](Screenshot_P12/SS2.png)
 
 ### 2. Pengujian API dan Halaman Artikel
 
@@ -236,13 +236,13 @@ Menampilkan struktur tabel `artikel` pada database MySQL yang digunakan oleh end
 
 Menampilkan hasil pengujian endpoint `GET` API artikel yang mengembalikan respons dalam format JSON.
 
-[Screenshot_P12/SS3.png]
+![SS3](Screenshot_P12/SS3.png)
 
 **SS4 — Halaman Artikel**
 
 Menampilkan halaman artikel di browser yang mengambil dan merender data secara dinamis dari API.
 
-[Screenshot_P12/SS4.png]
+![SS4](Screenshot_P12/SS4.png)
 
 ### 3. Pengujian Tambah Data dan Database
 
@@ -250,13 +250,13 @@ Menampilkan halaman artikel di browser yang mengambil dan merender data secara d
 
 Menampilkan hasil pengujian penambahan artikel baru melalui integrasi API pada aplikasi.
 
-[Screenshot_P12/SS5.png]
+![SS5](Screenshot_P12/SS5.png)
 
 **SS6 — Data Artikel di Database**
 
 Menampilkan data artikel baru yang berhasil tersimpan di tabel `artikel` pada database MySQL.
 
-[Screenshot_P12/SS6.png]
+![SS6](Screenshot_P12/SS6.png)
 
 ## Kesimpulan
 
