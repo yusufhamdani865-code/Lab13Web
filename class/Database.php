@@ -27,6 +27,10 @@ class Database
         return $this->conn->query($sql);
     }
 
+    // =========================
+    // CRUD BARANG
+    // =========================
+
     public function getAllBarang()
     {
         $result = $this->conn->query("SELECT * FROM data_barang");
@@ -52,7 +56,16 @@ class Database
              VALUES (?, ?, ?, ?, ?, ?)"
         );
 
-        $stmt->bind_param("ssiiis", $nama, $kategori, $hargaJual, $hargaBeli, $stok, $gambar);
+        $stmt->bind_param(
+            "ssiiis",
+            $nama,
+            $kategori,
+            $hargaJual,
+            $hargaBeli,
+            $stok,
+            $gambar
+        );
+
         return $stmt->execute();
     }
 
@@ -64,21 +77,35 @@ class Database
              WHERE id_barang=?"
         );
 
-        $stmt->bind_param("ssiiisi", $nama, $kategori, $hargaJual, $hargaBeli, $stok, $gambar, $id);
+        $stmt->bind_param(
+            "ssiiisi",
+            $nama,
+            $kategori,
+            $hargaJual,
+            $hargaBeli,
+            $stok,
+            $gambar,
+            $id
+        );
+
         return $stmt->execute();
     }
-public function deleteBarang($id)
-{
-    $stmt = $this->conn->prepare(
-        "DELETE FROM data_barang WHERE id_barang=?"
-    );
 
-    $stmt->bind_param("i", $id);
-    $stmt->execute();
+    public function deleteBarang($id)
+    {
+        $stmt = $this->conn->prepare(
+            "DELETE FROM data_barang WHERE id_barang=?"
+        );
 
-    // true hanya jika benar-benar ada baris yang terhapus
-    return $stmt->affected_rows > 0;
-}
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+
+        return $stmt->affected_rows > 0;
+    }
+
+    // =========================
+    // AUTENTIKASI PENGGUNA
+    // =========================
 
     public function findUserByEmail($email)
     {
@@ -116,6 +143,62 @@ public function deleteBarang($id)
         return $stmt->execute();
     }
 
+    // =========================
+    // CRUD ARTIKEL
+    // =========================
+
+    public function getAllArticles()
+    {
+        $result = $this->conn->query(
+            "SELECT id, judul, isi FROM artikel ORDER BY id DESC"
+        );
+
+        return $result->fetch_all(MYSQLI_ASSOC);
+    }
+
+    public function insertArticle($judul, $isi)
+    {
+        $stmt = $this->conn->prepare(
+            "INSERT INTO artikel (judul, isi) VALUES (?, ?)"
+        );
+
+        $stmt->bind_param("ss", $judul, $isi);
+
+        if ($stmt->execute()) {
+            return $stmt->insert_id;
+        }
+
+        return false;
+    }
+
+    public function updateArticle($id, $judul, $isi)
+    {
+        $stmt = $this->conn->prepare(
+            "UPDATE artikel
+             SET judul = ?, isi = ?
+             WHERE id = ?"
+        );
+
+        $stmt->bind_param("ssi", $judul, $isi, $id);
+
+        return $stmt->execute();
+    }
+
+    public function deleteArticle($id)
+    {
+        $stmt = $this->conn->prepare(
+            "DELETE FROM artikel WHERE id = ?"
+        );
+
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+
+        return $stmt->affected_rows > 0;
+    }
+
+    // =========================
+    // MENUTUP KONEKSI
+    // =========================
 
     public function close()
     {

@@ -22,6 +22,9 @@ $routes = [
     // Route Dashboard
     "dashboard/index" => __DIR__ . "/modules/dashboard/index.php",
 
+    // Route Artikel Praktikum 12
+    "artikel/index" => __DIR__ . "/modules/artikel/index.php",
+
     // Route Latihan OOP
     "latihan/mobil" => __DIR__ . "/latihan/mobil.php",
     "latihan/mahasiswa" => __DIR__ . "/latihan/mahasiswa.php",

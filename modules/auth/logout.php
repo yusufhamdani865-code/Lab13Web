@@ -1,4 +1,3 @@
-
 <?php
 $_SESSION = [];
 
@@ -18,6 +17,6 @@ if (ini_get("session.use_cookies")) {
 
 session_destroy();
 
-header("Location: /lab10_php_oop/?page=auth/login");
+header("Location: /lab11_php_auth/?page=auth/login");
 exit;
 ?>
