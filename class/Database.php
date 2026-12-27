@@ -156,6 +156,36 @@ class Database
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
+    public function searchArticles($keyword, $page, $perPage = 10)
+    {
+        $like = "%" . addcslashes($keyword, "%_\\") . "%";
+
+        $stmt = $this->conn->prepare("SELECT COUNT(*) AS total FROM artikel WHERE judul LIKE ?");
+        $stmt->bind_param("s", $like);
+        $stmt->execute();
+        $total = (int) $stmt->get_result()->fetch_assoc()["total"];
+
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page = min(max(1, $page), $totalPages);
+        $offset = ($page - 1) * $perPage;
+
+        $stmt = $this->conn->prepare(
+            "SELECT id, judul, isi FROM artikel WHERE judul LIKE ? ORDER BY id DESC LIMIT ? OFFSET ?"
+        );
+        $stmt->bind_param("sii", $like, $perPage, $offset);
+        $stmt->execute();
+
+        return [
+            "data" => $stmt->get_result()->fetch_all(MYSQLI_ASSOC),
+            "pagination" => [
+                "current_page" => $page,
+                "per_page" => $perPage,
+                "total" => $total,
+                "total_pages" => $totalPages
+            ]
+        ];
+    }
+
     public function insertArticle($judul, $isi)
     {
         $stmt = $this->conn->prepare(

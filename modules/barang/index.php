@@ -2,6 +2,7 @@
 <?php
 $dataBarang = [];
 $pesan = "";
+$isAdmin = (Auth::user()["role"] ?? "") === "admin";
 
 try {
     $db = new Database();
@@ -18,8 +19,10 @@ try {
     <p><?= htmlspecialchars($pesan, ENT_QUOTES, "UTF-8") ?></p>
 <?php endif; ?>
 
+<?php if ($isAdmin): ?>
 <a href="index.php?page=barang/tambah">Tambah Barang</a>
 <br><br>
+<?php endif; ?>
 
 <table border="1" cellpadding="6" cellspacing="0">
     <tr>
@@ -29,7 +32,7 @@ try {
         <th>Harga Jual</th>
         <th>Harga Beli</th>
         <th>Stok</th>
-        <th>Aksi</th>
+        <?php if ($isAdmin): ?><th>Aksi</th><?php endif; ?>
     </tr>
 
     <?php foreach ($dataBarang as $row): ?>
@@ -58,6 +61,7 @@ try {
         <td><?= number_format((float)$row['harga_beli'], 0, ',', '.') ?></td>
         <td><?= (int)$row['stok'] ?></td>
 
+        <?php if ($isAdmin): ?>
         <td>
             <!-- Tombol Ubah -->
             <a href="index.php?page=barang/ubah&id=<?= (int)$row['id_barang'] ?>"
@@ -79,6 +83,7 @@ try {
                 </button>
             </form>
         </td>
+        <?php endif; ?>
     </tr>
     <?php endforeach; ?>
 </table>

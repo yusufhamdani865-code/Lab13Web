@@ -10,7 +10,7 @@
 <body>
 <header>
     <h1>Aplikasi Data Barang</h1>
-    <p>Praktikum 10 - PHP OOP dan Framework Modular</p>
+    <p>Praktikum Pemrograman Web</p>
 </header>
 
 <div class="layout">

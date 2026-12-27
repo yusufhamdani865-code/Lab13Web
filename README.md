@@ -1,279 +1,216 @@
-# Praktikum 12 — Integrasi API dan Web Dinamis
+# Praktikum 13 — Testing, Debugging, Evaluasi Performa dan Usability
 
-**Laporan Tugas Praktikum Pemrograman Web**  
-**Integrasi API, JSON, HTTP Method, dan Fetch/AJAX**
-
-## Informasi Praktikum
-
-| Keterangan | Detail |
-| --- | --- |
-| Nama | Yusuf Hamdani |
-| NIM | 312510049 |
-| Kelas | I.25.3D |
-| Program Studi | Teknik Informatika |
-| Fakultas | Fakultas Teknik |
-| Universitas | Universitas Pelita Bangsa |
-| Repository | [Lab12Web](https://github.com/yusufhamdani865-code/Lab12Web) |
+Yusuf Hamdani · 312510049 · I.25.3A
+Teknik Informatika, Universitas Pelita Bangsa
 
 ## Deskripsi
-
-Praktikum 12 membahas penerapan integrasi API dan web dinamis menggunakan REST API, JSON, HTTP Method, serta Fetch/AJAX. Praktikum ini merupakan pengembangan lanjutan dari project `lab11_php_auth` dengan memisahkan endpoint backend PHP untuk pertukaran data JSON murni di folder `api/` (`artikel.php` dan `post_handler.php`), halaman modul artikel di `modules/artikel/index.php`, serta file JavaScript di folder `assets/js/artikel-api.js` untuk melakukan komunikasi asinkron dari sisi client tanpa harus memuat ulang seluruh halaman browser.
-
-Sesuai arahan dosen pengampu, project dan database dari praktikum sebelumnya (`lab11_php_auth`) tetap digunakan kembali dengan menambahkan seluruh fitur baru Praktikum 12. Struktur modular yang sudah dibangun sebelumnya juga tetap dipertahankan sehingga logika CRUD, routing, dan autentikasi dari Praktikum 10 dan 11 dapat berjalan berdampingan tanpa gangguan.
-
-## Tujuan Praktikum
-
-* Memahami arsitektur *client-server* dan alur komunikasi *request–response* HTTP secara asinkron.
-* Memahami konsep API, REST API, Endpoint, dan format pertukaran data JSON.
-* Memahami penggunaan HTTP Method (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`) dan HTTP Status Codes.
-* Membuat endpoint API backend berbasis PHP yang mengembalikan respons JSON murni.
-* Menerapkan penanganan error (`try-catch`) dan mempertahankan enkapsulasi pada class `Database`.
-* Mengonsumsi API dari sisi frontend menggunakan JavaScript Fetch API secara asinkron.
-* Menerapkan manipulasi DOM yang aman (`createElement` dan `textContent`) untuk mencegah serangan XSS.
-* Menerapkan validasi sisi server, autentikasi sesi, proteksi CSRF, serta *prepared statements* MySQLi untuk mencegah SQL Injection.
-* Menguji endpoint API (skenario sukses maupun error) menggunakan Postman atau Thunder Client.
-
-## Teknologi dan Peralatan
-
-* **PHP** — membangun endpoint REST API di sisi backend (`api/artikel.php` dan `api/post_handler.php`).
-* **JavaScript (Fetch API / AJAX)** — mengirim request asinkron dan merender data JSON secara dinamis di sisi frontend (`assets/js/artikel-api.js`).
-* **JSON** — format standar pertukaran data antara server dan client.
-* **MySQL** — menyimpan dan mengelola data artikel pada database.
-* **XAMPP & Apache** — menyediakan server lokal untuk menjalankan aplikasi PHP.
-* **Visual Studio Code** — menulis dan mengedit kode program.
-* **phpMyAdmin** — mengelola database dan memeriksa struktur tabel `artikel`.
-* **Postman / Thunder Client** — menguji endpoint API, HTTP Method, header, payload JSON, dan status code.
-* **Web Browser** — menjalankan dan menguji tampilan halaman web dinamis.
-
-## Struktur Repository
-
-```text
-lab11_php_auth/
-├── api/
-│   ├── artikel.php
-│   └── post_handler.php
-├── assets/
-│   ├── css/
-│   └── js/
-│       └── artikel-api.js
-├── class/
-│   ├── Auth.php
-│   ├── Database.php
-│   ├── Form.php
-│   ├── Mahasiswa.php
-│   └── Mobil.php
-├── gambar/
-├── latihan/
-├── modules/
-│   ├── artikel/
-│   │   └── index.php
-│   ├── auth/
-│   │   ├── login.php
-│   │   ├── logout.php
-│   │   └── register.php
-│   ├── barang/
-│   └── dashboard/
-│       └── index.php
-├── Screenshot/
-├── Screenshot_P11/
-├── Screenshot_P12/
-│   ├── SS1.png
-│   ├── SS2.png
-│   ├── SS3.png
-│   ├── SS4.png
-│   ├── SS5.png
-│   └── SS6.png
-├── template/
-│   ├── footer.php
-│   ├── header.php
-│   └── sidebar.php
-├── .htaccess
-├── config.php
-├── index.php
-└── README.md
-```
-
-## Persiapan dan Cara Menjalankan
-
-1. Pastikan XAMPP sudah terpasang pada komputer.
-2. Simpan folder project `lab11_php_auth` di dalam direktori `C:\xampp\htdocs\`.
-3. Buka XAMPP Control Panel, lalu jalankan **Apache** dan **MySQL**.
-4. Buka phpMyAdmin dan pastikan database beserta tabel `users` dan `artikel` sudah tersedia.
-5. Buka folder project menggunakan Visual Studio Code.
-6. Jalankan aplikasi melalui browser dengan alamat berikut:
-
-```text
-http://localhost/lab11_php_auth/
-```
-
-Endpoint REST API artikel dapat diuji melalui browser, Postman, atau Thunder Client pada alamat berikut:
-
-```text
-http://localhost/lab11_php_auth/api/artikel.php
-```
-
-## Materi dan Implementasi
-
-### 1. Konsep Utama REST API
-
-* **API (*Application Programming Interface*)** — antarmuka komunikasi antarperangkat lunak, misalnya ketika frontend meminta daftar artikel ke backend.
-* **REST API** — gaya perancangan API berbasis *resource* dengan memanfaatkan standar protokol HTTP (contoh: `/api/artikel`).
-* **Endpoint** — alamat spesifik dari sebuah *resource* yang bertugas menerima request dari client (contoh: `GET /api/artikel`).
-* **JSON (*JavaScript Object Notation*)** — format pertukaran data berbentuk teks ringan yang mudah dibaca oleh manusia maupun mesin.
-
-### 2. HTTP Method & Operasi CRUD
-
-| Method | Fungsi | Contoh Penggunaan |
-| --- | --- | --- |
-| `GET` | Read (Membaca data) | Mengambil daftar artikel dari database |
-| `POST` | Create (Membuat data baru) | Menambahkan artikel baru melalui form/payload JSON |
-| `PUT` | Replace (Mengganti resource) | Mengganti seluruh data artikel berdasarkan ID |
-| `PATCH` | Update (Memperbarui sebagian) | Mengubah sebagian data, misalnya hanya judul artikel |
-| `DELETE` | Delete (Menghapus data) | Menghapus satu artikel berdasarkan ID |
-
-### 3. HTTP Status Codes
-
-| Status Code | Keterangan |
-| --- | --- |
-| `200 OK` | Request berhasil diproses dan server mengembalikan data |
-| `201 Created` | Request `POST` berhasil dan data baru telah dibuat |
-| `400 Bad Request` | Request ditolak karena input tidak valid atau parameter wajib kosong |
-| `401 Unauthorized` | Akses ditolak karena pengguna belum login atau autentikasi gagal |
-| `403 Forbidden` | Pengguna dikenali, tetapi tidak memiliki hak akses (otorisasi) |
-| `404 Not Found` | Endpoint atau resource data yang diminta tidak tersedia |
-| `405 Method Not Allowed` | HTTP Method yang digunakan tidak didukung oleh endpoint |
-| `500 Internal Server Error` | Terjadi kesalahan sistem atau kegagalan koneksi database di server |
-
-### 4. Endpoint `GET` & Penanganan Error (`api/artikel.php`)
-
-* Menetapkan header respons secara eksplisit dengan `header('Content-Type: application/json; charset=utf-8');`.
-* Memvalidasi method HTTP (`$_SERVER['REQUEST_METHOD'] !== 'GET'`), dan mengembalikan status `405` jika method tidak sesuai.
-* Menjalankan query SQL untuk mengambil data artikel dan mengubahnya menjadi JSON menggunakan `json_encode($data, JSON_UNESCAPED_UNICODE)`.
-* Membungkus proses database dalam blok `try { ... } catch (Throwable $e)` agar detail error dicatat via `error_log()` dan client hanya menerima pesan umum dengan status `500`.
-* Menjaga enkapsulasi class `Database` dengan memanggil method publik (misalnya `$db->getAllArticles()`), bukan mengakses properti `$conn` yang bersifat `private`/`protected` secara langsung.
-
-### 5. Konsumsi API Asinkron & Safe DOM (`assets/js/artikel-api.js`)
-
-Alur kerja fungsi `loadArtikel()` menggunakan Fetch API pada halaman `modules/artikel/index.php`:
-
-1. Menampilkan indikator pemuatan awal (`Memuat data...`) pada container.
-2. Memanggil `await fetch(...)` dan memvalidasi status HTTP melalui `!response.ok`.
-3. Mengurai respons JSON dengan `await response.json()` dan memeriksa status payload.
-4. Merender data ke halaman atau menampilkan pesan error yang ramah di blok `catch`.
-
-Untuk keamanan frontend, manipulasi DOM disarankan menggunakan `replaceChildren()`, `createElement()`, dan `textContent` alih-alih `innerHTML` guna mencegah kerentanan **XSS (*Cross-Site Scripting*)**, menghindari *re-parsing* total, serta menjaga *event listener* yang sudah terpasang.
-
-### 6. Endpoint `POST`, Autentikasi Sesi, dan Prepared Statements (`api/post_handler.php`)
-
-* Memastikan request menggunakan method `POST` dan memeriksa sesi login aktif (`session_status() !== PHP_SESSION_ACTIVE` lalu cek `$_SESSION['user']`). Jika belum login, server mengembalikan JSON error dengan status `401 Unauthorized` (bukan redirect HTML).
-* Membaca payload JSON mentah melalui `json_decode(file_get_contents('php://input'), true)` lalu membersihkan input menggunakan `trim()`.
-* Memvalidasi input wajib di sisi server; jika kosong, kembalikan `400 Bad Request`.
-* Menggunakan **MySQLi Prepared Statements** (`prepare()` dan `bind_param()`) untuk mencegah SQL Injection, lalu mengembalikan status `201 Created` beserta ID data baru jika berhasil.
-
-### 7. Pengiriman Data Form via Fetch `POST`
-
-Pada sisi frontend (`assets/js/artikel-api.js`), pengiriman formulir artikel ditangani secara asinkron:
-
-* Memanggil `e.preventDefault()` pada *event listener* `submit` agar halaman tidak melakukan reload.
-* Merangkai nilai input judul dan isi ke dalam objek JavaScript, lalu mengubahnya menjadi string JSON dengan `JSON.stringify(payload)`.
-* Mengirim request `fetch()` dengan `method: 'POST'` dan header `'Content-Type': 'application/json'`.
-* Setelah respons berhasil (`res.ok`), mengosongkan form dengan `form.reset()` dan memanggil kembali `loadArtikel()` agar daftar artikel otomatis terbarui.
-
-### 8. Endpoint `PUT`/`PATCH` dan `DELETE`
-
-* ID resource dikirim melalui query string URL (contoh: `api/artikel.php?id=5`) dan divalidasi ketat menggunakan `filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT)`. Jika ID tidak valid atau `< 1`, server mengembalikan `400 Bad Request`.
-* Operasi `UPDATE` dan `DELETE` wajib menggunakan *prepared statement*, dilindungi autentikasi, otorisasi, serta proteksi CSRF.
-* Pada operasi `DELETE`, periksa `$stmt->affected_rows > 0` untuk memastikan baris benar-benar terhapus sebelum mengirim respons JSON sukses.
-
-### 9. Pengujian API & Simulasi Error
-
-Sebelum terhubung penuh ke frontend, endpoint diuji secara terpisah dengan Postman atau Thunder Client untuk memastikan:
-
-* **`GET` (200 OK):** Mengembalikan array JSON artikel dan header `Content-Type: application/json`; jika tabel kosong tetap mengembalikan `[]` tanpa error server.
-* **`POST` (201 Created):** Mengirim *raw body* JSON dengan header `Content-Type: application/json` dan sesi login valid berhasil menyimpan data ke database.
-* **Skenario error:** `401 Unauthorized` saat tanpa login, `400 Bad Request` saat input wajib kosong, `405 Method Not Allowed` saat method tidak didukung, dan `500 Internal Server Error` saat koneksi database bermasalah.
-
-### 10. Praktik Utama Keamanan API
-
-* **Validasi Server-Side Mutlak:** Validasi JavaScript hanya untuk kenyamanan UI; validasi utama tetap di server.
-* **Prepared Statements:** Wajib digunakan pada setiap query untuk memblokir SQL Injection.
-* **Manajemen Error Aman:** Jangan membocorkan detail *exception* atau struktur database mentah kepada client.
-* **Autentikasi, Otorisasi & CSRF:** Lindungi endpoint tulis (`POST`/`PUT`/`DELETE`) dan request berbasis cookie session.
-* **Kerahasiaan Data:** Jangan menyimpan *secret key* di JavaScript frontend dan jangan pernah mengirim data sensitif seperti `password_hash` di dalam respons JSON.
-
-## Pengujian Aplikasi
-
-Pengujian yang dilakukan pada Praktikum 12 meliputi:
-
-* Pemeriksaan struktur folder project modular `lab11_php_auth` (`api/`, `assets/js/`, `modules/artikel/`, dan `Screenshot_P12/`).
-* Pemeriksaan struktur tabel `artikel` di phpMyAdmin.
-* Pengujian endpoint `GET` API artikel untuk memastikan respons JSON valid.
-* Pengujian tampilan halaman artikel (`modules/artikel/index.php`) yang memuat data secara dinamis.
-* Pengujian penambahan artikel baru melalui integrasi API.
-* Verifikasi data artikel yang berhasil tersimpan pada database MySQL.
-
-## Dokumentasi Hasil Praktikum
-
-Screenshot hasil pengerjaan Praktikum 12 disimpan secara terpisah di folder `Screenshot_P12/` agar tidak tercampur dengan dokumentasi Praktikum 10 dan 11.
-
-### 1. Struktur Project dan Database
-
-**SS1 — Struktur Folder Project**
-
-Menampilkan susunan folder dan file project `lab11_php_auth` setelah penambahan direktori `api/`, `assets/js/`, `modules/artikel/`, dan `Screenshot_P12/`.
-
-![SS1](Screenshot_P12/SS1.png)
-
-**SS2 — Struktur Tabel Artikel**
-
-Menampilkan struktur tabel `artikel` pada database MySQL yang digunakan oleh endpoint REST API.
-
-![SS2](Screenshot_P12/SS2.png)
-
-### 2. Pengujian API dan Halaman Artikel
-
-**SS3 — Pengujian API GET**
-
-Menampilkan hasil pengujian endpoint `GET` API artikel yang mengembalikan respons dalam format JSON.
-
-![SS3](Screenshot_P12/SS3.png)
-
-**SS4 — Halaman Artikel**
-
-Menampilkan halaman artikel di browser yang mengambil dan merender data secara dinamis dari API.
-
-![SS4](Screenshot_P12/SS4.png)
-
-### 3. Pengujian Tambah Data dan Database
-
-**SS5 — Artikel Berhasil Ditambahkan**
-
-Menampilkan hasil pengujian penambahan artikel baru melalui integrasi API pada aplikasi.
-
-![SS5](Screenshot_P12/SS5.png)
-
-**SS6 — Data Artikel di Database**
-
-Menampilkan data artikel baru yang berhasil tersimpan di tabel `artikel` pada database MySQL.
-
-![SS6](Screenshot_P12/SS6.png)
+Pengujian aplikasi Data Barang (PHP, MySQL, JavaScript) lanjutan Praktikum 10–12, ditambah pagination dan pencarian artikel dengan Fetch API.
+
+## Tujuan
+- Menguji fungsi autentikasi, pengelolaan data, dan API.
+- Menemukan masalah, memperbaikinya, lalu menguji ulang.
+- Mengukur performa halaman dan mengevaluasi kemudahan penggunaan.
+
+## Fitur Aplikasi
+- Registrasi, login, logout, dan pembatasan akses admin serta user.
+- Tambah, tampil, ubah, dan hapus data barang beserta gambar.
+- Kelola artikel melalui REST API dengan format JSON.
+- Pencarian dan pagination artikel tanpa memuat ulang halaman.
+
+## Teknologi
+PHP, MySQL/MariaDB (MySQLi), HTML, CSS, JavaScript (Fetch API), XAMPP, Chrome DevTools, dan Lighthouse.
+
+## Cara Kerja Pagination dan Pencarian
+1. `assets/js/artikel-api.js` mengirim kata kunci `q` dan nomor halaman `page` ke `api/artikel-list.php`.
+2. Server menghitung data yang cocok, lalu mengambil 10 data dengan `LIMIT` dan `OFFSET` memakai prepared statement.
+3. Server mengirim JSON, lalu JavaScript memperbarui daftar dan tombol halaman.
+4. Debounce 350 ms menunggu pengguna berhenti mengetik. Kata kunci baru selalu mulai dari halaman 1.
+
+## Menjalankan
+1. Salin folder ke `C:\xampp\htdocs\lab11_php_auth`.
+2. Nyalakan Apache dan MySQL di XAMPP.
+3. Siapkan database `latihan1` (tabel `users`, `data_barang`, `artikel`).
+4. Buka `http://localhost/lab11_php_auth/`.
+
+## Perbaikan
+- Link logout dan login yang mengarah ke proyek lama.
+- Upload hanya menerima JPG, PNG, atau WEBP maksimal 2 MB.
+- Menu Artikel ditambahkan; tombol kelola barang hanya untuk admin.
+- Pagination 10 data per halaman dan pencarian dengan debounce.
+
+## Hasil
+- TC-01 sampai TC-10 dan AJ-01 sampai AJ-08: PASS.
+- Data Barang: 8.120 KiB sebelum optimasi, 103 kB ditransfer sesudahnya.
+- Usability (3 responden): 15 dari 15 tugas berhasil, rata-rata kuesioner 4,78 dari 5.
+- Saran: perbesar tombol, pisahkan menu latihan, rapikan tampilan.
+
+## Usability
+Waktu tiap tugas (login, cari daftar, tambah, ubah, logout) dalam detik:
+
+| Responden | Waktu | Komentar |
+|---|---|---|
+| R1 | 10, 3, 10, 5, 3 | Desain kurang aesthetic |
+| R2 | 8, 2, 10, 5, 3 | Tombol kurang besar |
+| R3 | 17, 6, 15, 10, 2 | Kurang rapi karena digabung dengan latihan |
+
+Hasil dari tiga responden tidak mewakili seluruh pengguna.
 
 ## Kesimpulan
+Fungsi utama lulus seluruh pengujian. Optimasi gambar menurunkan ukuran halaman Data Barang secara besar. Yang masih perlu ditingkatkan adalah tampilan, ukuran tombol, dan pengelompokan menu.
 
-Praktikum Integrasi API dan Web Dinamis memberikan pemahaman mengenai cara membangun komunikasi *client-server* secara asinkron menggunakan REST API, JSON, HTTP Method, dan Fetch/AJAX. Dengan memisahkan endpoint backend PHP (`api/artikel.php` dan `api/post_handler.php`), halaman modul (`modules/artikel/index.php`), serta konsumsi data di sisi frontend (`assets/js/artikel-api.js`), aplikasi dapat memperbarui data secara dinamis tanpa harus memuat ulang seluruh halaman.
+## Pertanyaan Refleksi
 
-Selain fungsionalitas CRUD melalui API, praktikum ini juga menekankan pentingnya penerapan standar keamanan API, mulai dari validasi sisi server, autentikasi sesi, proteksi CSRF, *prepared statements*, manipulasi DOM yang aman untuk mencegah XSS, hingga penanganan error yang tidak membocorkan informasi sensitif server.
+**1. Apa perbedaan pengujian fungsional dan nonfungsional? Berikan contoh dari aplikasi Anda.**
 
-## Repository
+Pengujian fungsional memeriksa apakah fitur menghasilkan keluaran yang benar, misalnya login, tambah barang, dan pencarian artikel. Pengujian nonfungsional memeriksa karakteristik aplikasi, misalnya ukuran halaman Data Barang, skor Lighthouse, dan kemudahan penggunaan oleh responden.
 
-Repository GitHub praktikum: **[Lab12Web](https://github.com/yusufhamdani865-code/Lab12Web)**
+**2. Mengapa test case perlu memiliki hasil yang diharapkan dan hasil aktual?**
 
-```bash
-git clone [https://github.com/yusufhamdani865-code/Lab12Web.git](https://github.com/yusufhamdani865-code/Lab12Web.git)
-```
+Hasil yang diharapkan menjadi acuan, sedangkan hasil aktual menunjukkan yang benar-benar terjadi. Dengan membandingkan keduanya, status PASS atau FAIL dapat ditentukan secara objektif.
 
-Repository ini digunakan untuk menyimpan source code (folder pengembangan lokal `lab11_php_auth`), folder screenshot `Screenshot_P12/`, dan dokumentasi hasil pengerjaan Praktikum 12 — Integrasi API dan Web Dinamis.
+**3. Bagaimana Anda membedakan masalah pada frontend, backend, database, dan API?**
 
----
+Masalah frontend terlihat pada tampilan atau error di Console. Masalah backend terlihat dari error PHP atau status 500. Masalah database terlihat dari gagalnya koneksi atau query, misalnya saat MySQL belum dijalankan. Masalah API terlihat pada tab Network melalui URL, status code, dan isi response.
 
-*Praktikum Pemrograman Web · Teknik Informatika · Universitas Pelita Bangsa*
+**4. Mengapa error detail tidak sebaiknya ditampilkan kepada pengguna pada lingkungan produksi?**
+
+Detail error dapat membocorkan lokasi file, struktur database, atau konfigurasi yang bisa dimanfaatkan penyerang. Pengguna cukup menerima pesan umum, sedangkan detailnya dicatat di log.
+
+**5. Apa indikator performa yang paling relevan untuk halaman yang Anda uji? Jelaskan alasannya.**
+
+Ukuran transfer halaman, terutama pada Data Barang, karena gambar produk merupakan penyebab utama beban halaman. LCP juga relevan karena menunjukkan kapan konten utama terlihat, tetapi pada localhost nilainya sudah rendah.
+
+**6. Temuan usability apa yang paling menghambat responden dan bagaimana Anda akan memperbaikinya?**
+
+Tidak ada temuan yang menggagalkan tugas. Label menu dan tombol mendapat nilai terendah (4,33), dengan komentar tombol kurang besar dan menu tercampur latihan. Rencana perbaikannya adalah memperbesar tombol dan memisahkan menu latihan.
+
+**7. Mengapa pengujian ulang diperlukan setelah perbaikan kode?**
+
+Untuk memastikan masalah sudah teratasi dan perubahan tidak merusak fitur lain yang terdampak (regression testing).
+
+## Screenshot
+
+### 01. TC-01 Login valid
+![TC-01 Login valid](Screenshot_P13/01.png)
+
+Login dengan akun yang benar membawa pengguna ke Dashboard yang menampilkan nama, email, dan role.
+
+### 02. TC-02 Login tidak valid
+![TC-02 Login tidak valid](Screenshot_P13/02.png)
+
+Password salah ditolak dengan pesan umum, tanpa memberi tahu bagian mana yang keliru.
+
+### 03. TC-03 Akses tanpa sesi
+![TC-03 Akses tanpa sesi](Screenshot_P13/03.png)
+
+Dashboard yang dibuka tanpa login dialihkan ke halaman Login.
+
+### 04. TC-04 Logout
+![TC-04 Logout](Screenshot_P13/04.png)
+
+Setelah logout, tombol Back dan refresh tetap meminta login.
+
+### 05. TC-05 Validasi form
+![TC-05 Validasi form](Screenshot_P13/05.png)
+
+Form kosong tidak terkirim karena isian wajib diperiksa.
+
+### 06. TC-06 Tambah data
+![TC-06 Tambah data](Screenshot_P13/06.png)
+
+Barang uji berhasil disimpan dan tampil di daftar.
+
+### 07. TC-07 Ubah data
+![TC-07 Ubah data](Screenshot_P13/07.png)
+
+Perubahan kategori, harga, dan stok tersimpan.
+
+### 08. TC-08 Hapus data
+![TC-08 Hapus data](Screenshot_P13/08.png)
+
+Barang uji hilang dari daftar setelah dihapus.
+
+### 09. TC-09 API berhasil
+![TC-09 API berhasil](Screenshot_P13/09.png)
+
+Endpoint artikel mengembalikan JSON dengan success true.
+
+### 10. TC-10 API gagal
+![TC-10 API gagal](Screenshot_P13/10.png)
+
+Endpoint POST menolak pengguna yang belum login.
+
+### 11. Artikel halaman 1
+![Artikel halaman 1](Screenshot_P13/11.png)
+
+Halaman pertama berisi maksimal 10 artikel beserta tombol navigasi.
+
+### 12. Artikel halaman 2
+![Artikel halaman 2](Screenshot_P13/12.png)
+
+Halaman kedua menampilkan sisa artikel.
+
+### 13. Pencarian cocok
+![Pencarian cocok](Screenshot_P13/13.png)
+
+Pencarian hanya menampilkan judul yang cocok.
+
+### 14. Pencarian tidak ditemukan
+![Pencarian tidak ditemukan](Screenshot_P13/14.png)
+
+Kata kunci yang tidak ada menghasilkan pesan data tidak ditemukan.
+
+### 15. Response artikel-list.php
+![Response artikel-list.php](Screenshot_P13/15.png)
+
+Response berisi daftar data dan informasi pagination dalam format JSON.
+
+### 16. Network halaman Artikel
+![Network halaman Artikel](Screenshot_P13/16.png)
+
+Daftar request halaman Artikel beserta ukuran dan waktunya.
+
+### 17. Pencarian karakter %
+![Pencarian karakter %](Screenshot_P13/17.png)
+
+Karakter % diperlakukan sebagai teks biasa, bukan wildcard SQL.
+
+### 18. Halaman di luar rentang (page=99)
+![Halaman di luar rentang (page=99)](Screenshot_P13/18.png)
+
+Permintaan page=99 dikembalikan ke halaman terakhir.
+
+### 19. Tag HTML tampil sebagai teks
+![Tag HTML tampil sebagai teks](Screenshot_P13/19.png)
+
+Judul berisi tag HTML tidak dijalankan sebagai HTML.
+
+### 20. Console tanpa error
+![Console tanpa error](Screenshot_P13/20.png)
+
+Tidak ada error JavaScript di Console.
+
+### 21. Lighthouse Data Barang sebelum optimasi
+![Lighthouse Data Barang sebelum optimasi](Screenshot_P13/21.png)
+
+Skor Performance sebelum gambar diperkecil.
+
+### 22. Temuan Lighthouse Data Barang sebelum optimasi
+![Temuan Lighthouse Data Barang sebelum optimasi](Screenshot_P13/22.png)
+
+Lighthouse menunjukkan gambar sebagai peluang penghematan terbesar.
+
+### 23. Network Data Barang sesudah optimasi
+![Network Data Barang sesudah optimasi](Screenshot_P13/23.png)
+
+Setelah optimasi, halaman hanya mentransfer 103 kB dengan 8 request.
+
+### 24. Temuan Lighthouse Data Barang sesudah optimasi
+![Temuan Lighthouse Data Barang sesudah optimasi](Screenshot_P13/24.png)
+
+Estimasi penghematan gambar turun menjadi 56 KiB.
+
+### 25. Lighthouse halaman Artikel
+![Lighthouse halaman Artikel](Screenshot_P13/25.png)
+
+Skor Performance halaman Artikel 98.

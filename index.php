@@ -6,6 +6,7 @@ ob_start();
 require_once __DIR__ . "/class/Database.php";
 require_once __DIR__ . "/class/Form.php";
 require_once __DIR__ . "/class/Auth.php";
+require_once __DIR__ . "/class/Upload.php";
 
 $routes = [
     // Route Barang

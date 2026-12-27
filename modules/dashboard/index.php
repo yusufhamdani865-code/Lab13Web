@@ -3,7 +3,7 @@
 $user = Auth::user();
 
 if (!$user) {
-    header("Location: /lab10_php_oop/?page=auth/login");
+    header("Location: /lab11_php_auth/?page=auth/login");
     exit;
 }
 ?>
@@ -25,4 +25,4 @@ if (!$user) {
     <?= htmlspecialchars($user["role"], ENT_QUOTES, "UTF-8") ?>
 </p>
 
-<a href="/lab10_php_oop/?page=auth/logout">Logout</a>
+<a href="/lab11_php_auth/?page=auth/logout">Logout</a>

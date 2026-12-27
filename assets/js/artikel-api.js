@@ -1,9 +1,15 @@
 const API_URL = "/lab11_php_auth/api/artikel.php";
+const LIST_URL = "/lab11_php_auth/api/artikel-list.php";
 const POST_URL = "/lab11_php_auth/api/post_handler.php";
 
 const formArtikel = document.getElementById("formArtikel");
 const daftarArtikel = document.getElementById("daftar-artikel");
 const pesan = document.getElementById("pesan");
+const keywordInput = document.getElementById("keyword");
+const statusData = document.getElementById("status");
+const pagination = document.getElementById("pagination");
+let halaman = 1;
+let jeda = null;
 
 // Menampilkan pesan
 function tampilkanPesan(teks, berhasil = true) {
@@ -12,9 +18,10 @@ function tampilkanPesan(teks, berhasil = true) {
 }
 
 // Mengambil dan menampilkan artikel
-async function tampilkanArtikel() {
+async function tampilkanArtikel(page = halaman) {
     try {
-        const response = await fetch(API_URL);
+        const params = new URLSearchParams({ q: keywordInput.value.trim(), page: page });
+        const response = await fetch(`${LIST_URL}?${params}`);
         const hasil = await response.json();
 
         if (!response.ok || !hasil.success) {
@@ -22,10 +29,13 @@ async function tampilkanArtikel() {
         }
 
         daftarArtikel.replaceChildren();
+        halaman = hasil.pagination.current_page;
+        statusData.textContent = `${hasil.pagination.total} data ditemukan.`;
+        tampilkanPagination(hasil.pagination);
 
         if (hasil.data.length === 0) {
             const kosong = document.createElement("p");
-            kosong.textContent = "Belum ada artikel.";
+            kosong.textContent = "Data tidak ditemukan.";
             daftarArtikel.appendChild(kosong);
             return;
         }
@@ -71,12 +81,42 @@ async function tampilkanArtikel() {
         });
 
     } catch (error) {
-        daftarArtikel.textContent = error.message;
+        daftarArtikel.textContent = "Data gagal dimuat.";
+        statusData.textContent = "";
+        pagination.replaceChildren();
+        console.error(error);
     }
 }
 
+// Tombol Sebelumnya dan Berikutnya
+function tampilkanPagination(info) {
+    pagination.replaceChildren();
+    if (info.total_pages <= 1) return;
+
+    const buatTombol = (teks, tujuan, mati) => {
+        const tombol = document.createElement("button");
+        tombol.type = "button";
+        tombol.textContent = teks;
+        tombol.disabled = mati;
+        tombol.addEventListener("click", () => tampilkanArtikel(tujuan));
+        return tombol;
+    };
+
+    pagination.append(
+        buatTombol("Sebelumnya", info.current_page - 1, info.current_page <= 1),
+        ` Halaman ${info.current_page} dari ${info.total_pages} `,
+        buatTombol("Berikutnya", info.current_page + 1, info.current_page >= info.total_pages)
+    );
+}
+
+// Pencarian dengan jeda (debounce), selalu mulai dari halaman 1
+keywordInput.addEventListener("input", () => {
+    clearTimeout(jeda);
+    jeda = setTimeout(() => tampilkanArtikel(1), 350);
+});
+
 // Menambahkan artikel menggunakan POST
-formArtikel.addEventListener("submit", async function (event) {
+formArtikel?.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const judul = document.getElementById("judul").value.trim();
@@ -109,7 +149,8 @@ formArtikel.addEventListener("submit", async function (event) {
         tampilkanPesan(hasil.message);
         formArtikel.reset();
 
-        tampilkanArtikel();
+        keywordInput.value = "";
+        tampilkanArtikel(1);
 
     } catch (error) {
         tampilkanPesan(error.message, false);

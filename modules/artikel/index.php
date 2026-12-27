@@ -14,6 +14,7 @@ $userRole = $_SESSION["user"]["role"] ?? "";
 
 <h2>Manajemen Artikel</h2>
 
+<?php if (Auth::check()): ?>
 <div class="card">
     <h3>Tambah Artikel</h3>
 
@@ -49,13 +50,22 @@ $userRole = $_SESSION["user"]["role"] ?? "";
 
     <p id="pesan"></p>
 </div>
+<?php else: ?>
+<p id="pesan">Login untuk menambah artikel.</p>
+<?php endif; ?>
 
 <div class="card">
     <h3>Daftar Artikel</h3>
 
+    <label for="keyword">Cari artikel</label>
+    <input type="search" id="keyword" class="form-control" placeholder="Ketik judul artikel..." autocomplete="off">
+    <p id="status" aria-live="polite"></p>
+
     <div id="daftar-artikel">
         Memuat artikel...
     </div>
+
+    <div id="pagination"></div>
 </div>
 
 <script>

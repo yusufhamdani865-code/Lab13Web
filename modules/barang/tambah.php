@@ -9,18 +9,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $stok       = (int)($_POST['stok'] ?? 0);
 
     $gambar = '';
-    if (isset($_FILES['file_gambar']) && $_FILES['file_gambar']['error'] === 0) {
-        $folder = __DIR__ . '/../../gambar/';
-        if (!is_dir($folder)) {
-            mkdir($folder, 0777, true);
-        }
-        $filename = str_replace(' ', '_', basename($_FILES['file_gambar']['name']));
-        if (move_uploaded_file($_FILES['file_gambar']['tmp_name'], $folder . $filename)) {
-            $gambar = 'gambar/' . $filename;
+    $gambarDitolak = false;
+    if (isset($_FILES["file_gambar"]) && $_FILES["file_gambar"]["error"] !== UPLOAD_ERR_NO_FILE) {
+        $hasil = Upload::gambar($_FILES["file_gambar"]);
+        if ($hasil === false) {
+            $gambarDitolak = true;
+        } else {
+            $gambar = $hasil;
         }
     }
 
-    if ($nama === "") {
+    if ($gambarDitolak) {
+        $pesan = "Gambar harus JPG, PNG, atau WEBP (maksimal 2 MB).";
+    } elseif ($nama === "") {
         $pesan = "Nama barang wajib diisi.";
     } else {
         try {
